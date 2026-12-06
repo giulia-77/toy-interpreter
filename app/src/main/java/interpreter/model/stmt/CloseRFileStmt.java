@@ -3,34 +3,35 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
+import interpreter.model.type.StringType;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue val = exp.eval(state.getSymTable(), state.getHeap());
-        if (!(val instanceof StringValue fileName)) {
-            throw new StatementException("closeRFile: file " + exp + " is not of type string");
+        if (!val.getType().equals(new StringType())) {
+            throw new StatementException("closeRFile: expression " + exp + " is not a string");
         }
-        IDictionary<String, BufferedReader> fileTable = state.getFileTable();
-        String key = fileName.val();
-        if (!fileTable.isDefined(key)) {
-            throw new StatementException("closeRFile: file " + key + " is not open");
+        String fileName = ((StringValue) val).val();
+        var fileTable = state.getFileTable();
+        if (!fileTable.isDefined(fileName)) {
+            throw new StatementException("closeRFile: file '" + fileName + "' is not open");
         }
-        BufferedReader reader = fileTable.lookup(key);
+        BufferedReader reader = fileTable.lookup(fileName);
         try {
             reader.close();
         } catch (IOException e) {
-            throw new StatementException("closeRFile: error closing file " + key + ": " + e.getMessage());
+            throw new StatementException("closeRFile: error closing '" + fileName + "': " + e.getMessage());
         }
-        fileTable.remove(key);
-        return state;
+        fileTable.remove(fileName);
+        return Optional.empty();
     }
 
     @Override
