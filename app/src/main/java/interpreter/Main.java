@@ -3,6 +3,7 @@ package interpreter;
 import interpreter.controller.Controller;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
+import interpreter.repository.IRepository;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
 import interpreter.view.ExitCommand;
@@ -20,11 +21,10 @@ public class Main {
 
         for (int i = 0; i < programs.size(); i++) {
             IStmt program = programs.get(i);
-            var repo = new Repository("log" + (i + 1) + ".txt");
             PrgState prgState = PrgState.of(program);
-            repo.addPrg(prgState);
-
-            var controller = new Controller(repo,true);
+            String logFile = "log" + (i + 1) + ".txt";
+            IRepository repo = new Repository(prgState, logFile);
+            Controller controller = new Controller(repo, true);
             menu.addCommand(new RunExampleCommand(
                     String.valueOf(i + 1),
                     program.toString(),
