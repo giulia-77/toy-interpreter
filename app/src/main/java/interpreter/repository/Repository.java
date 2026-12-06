@@ -1,7 +1,6 @@
 package interpreter.repository;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.RepositoryException;
 import interpreter.model.PrgState;
 
 import java.io.BufferedWriter;
@@ -10,53 +9,46 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 public class Repository implements IRepository {
     private List<PrgState> prgList;
-    private String logFilePath;
+    private final String logFilePath;
 
-    //folosit in main
-    public Repository(String logFilePath) {
+    public Repository(PrgState initialPrg, String logFilePath) {
         this.prgList = new ArrayList<>();
+        this.prgList.add(initialPrg);
         this.logFilePath = logFilePath;
-    }
-
-    // folosit în teste (starea initiala + calea fișierului)
-    public Repository(PrgState initial, String logFilePath) {
-        this.prgList = new ArrayList<>();
-        this.prgList.add(initial);
-        this.logFilePath = logFilePath;
-    }
-
-    @Override
-    public void addPrg(PrgState prg) {
-        prgList.add(prg);
-    }
-
-    @Override
-    public PrgState getCrtPrg() {
-        if (prgList.isEmpty()) {
-            return null;
-        }
-        return prgList.get(0);
-    }
-
-    @Override
-    public void logPrgStateExec(PrgState prgState) throws MyException {
-        try (PrintWriter logFile = new PrintWriter(new BufferedWriter(new FileWriter(logFilePath, true)))) {
-            logFile.println(prgState.logString());
-        } catch (IOException e) {
-            throw new RepositoryException("Error writing to log file " + logFilePath + ":" + e.getMessage());
-        }
     }
 
     @Override
     public List<PrgState> getPrgList() {
-        return prgList;
+        return new ArrayList<>(prgList);
     }
 
     @Override
     public void setPrgList(List<PrgState> prgList) {
-        this.prgList = prgList;
+        this.prgList = new ArrayList<>(prgList);
+    }
+
+    @Override
+    public void logPrgStateExec(PrgState state) throws MyException {
+        try (PrintWriter logFile = new PrintWriter(new BufferedWriter(new FileWriter(logFilePath, true)))) {
+            logFile.println("Id: " + state.getId());
+            logFile.println("ExeStack:");
+            logFile.println(state.getExeStack());
+            logFile.println("SymTable:");
+            logFile.println(state.getSymTable());
+            logFile.println("Out:");
+            logFile.println(state.getOut());
+            logFile.println("FileTable:");
+            logFile.println(state.getFileTable());
+            logFile.println("Heap:");
+            new TreeMap<>(state.getHeap().getContent())
+                    .forEach((addr, val) -> logFile.println(addr + " --> " + val));
+            logFile.println("----------------------------------------");
+        } catch (IOException e) {
+            throw new MyException("Could not write to log file: " + e.getMessage());
+        }
     }
 }

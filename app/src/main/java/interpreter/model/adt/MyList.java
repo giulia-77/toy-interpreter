@@ -1,32 +1,41 @@
 package interpreter.model.adt;
+
 import interpreter.exceptions.ADTException;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class MyList<T> implements IList<T> {
-    private final List<T> list=new ArrayList<>();
+    private final List<T> list = new ArrayList<>();
+
     @Override
-    public void add(T v){
+    public synchronized void add(T v) {
         list.add(v);
     }
+
     @Override
-    public T get(int index) throws ADTException{
-        if (index<0 || index >=size()) throw new ADTException("index is out of range");
+    public synchronized T get(int index) throws ADTException {
+        if (index < 0 || index >= list.size()) {
+            throw new ADTException("Index out of bounds: " + index);
+        }
         return list.get(index);
     }
 
     @Override
-    public int size() {
+    public synchronized int size() {
         return list.size();
     }
 
     @Override
-    public List<T> toList(){
-        return new ArrayList<>(list);
+    public synchronized List<T> toList() {
+        return List.copyOf(list);
     }
 
     @Override
-    public String toString() {
-        return list.toString();
+    public synchronized String toString() {
+        return list.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining("\n"));
     }
 }
