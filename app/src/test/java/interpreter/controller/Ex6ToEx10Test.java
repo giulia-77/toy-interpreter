@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class Ex6ToEx10Test {
 
-    private PrgState runProgram(IStmt stmt, String fileName) throws MyException {
+    private PrgState runProgram(IStmt stmt, String fileName) throws MyException, InterruptedException {
         Path logPath = Path.of("build/test-logs", fileName);
         try {
             Files.createDirectories(logPath.getParent());
@@ -35,7 +35,7 @@ class Ex6ToEx10Test {
     }
 
     @Test
-    void ex6OutputAndHeapAndSymTable() throws MyException {
+    void ex6OutputAndHeapAndSymTable() throws MyException, InterruptedException {
         PrgState state = runProgram(Examples.ex6, "test-ex6.log");
 
         assertEquals(
@@ -51,7 +51,7 @@ class Ex6ToEx10Test {
     }
 
     @Test
-    void ex7Output() throws MyException {
+    void ex7Output() throws MyException, InterruptedException {
         PrgState state = runProgram(Examples.ex7, "test-ex7.log");
 
         assertEquals(
@@ -61,7 +61,7 @@ class Ex6ToEx10Test {
     }
 
     @Test
-    void ex8OutputAndHeapAfterWriteHeap() throws MyException {
+    void ex8OutputAndHeapAfterWriteHeap() throws MyException, InterruptedException {
         PrgState state = runProgram(Examples.ex8, "test-ex8.log");
 
         assertEquals(
@@ -72,7 +72,7 @@ class Ex6ToEx10Test {
     }
 
     @Test
-    void ex9Prints20WithSafeGarbageCollector() throws MyException {
+    void ex9Prints20WithSafeGarbageCollector() throws MyException, InterruptedException {
         PrgState state = runProgram(Examples.ex9, "test-ex9.log");
 
         assertEquals(
@@ -82,7 +82,7 @@ class Ex6ToEx10Test {
     }
 
     @Test
-    void ex10WhileLoopOutput() throws MyException {
+    void ex10WhileLoopOutput() throws MyException, InterruptedException {
         PrgState state = runProgram(Examples.ex10, "test-ex10.log");
 
         assertEquals(

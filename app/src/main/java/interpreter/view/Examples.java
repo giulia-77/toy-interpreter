@@ -147,7 +147,7 @@ public class Examples {
                                                             new PrintStmt(new ReadHeapExp(new VarExp("a")))))))));
     public static List<IStmt> getAll() {
         List<IStmt> list = new ArrayList<>();
-        list.addAll(List.of(ex1, ex2, ex3, ex4, ex5,ex6,ex7,ex8,ex9,ex10));
+        list.addAll(List.of(ex1, ex2, ex3, ex4, ex5,ex6,ex7,ex8,ex9,ex10,ex11));
         return list;
     }
 }

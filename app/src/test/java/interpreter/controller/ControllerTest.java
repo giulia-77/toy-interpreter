@@ -19,7 +19,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo,false).allStep();
@@ -60,7 +60,7 @@ class ControllerTest {
     }
 
     @Test
-    void ex5Prints5() throws MyException {
+    void ex5Prints5() throws MyException, InterruptedException {
         PrgState s = run(Examples.ex5);
         assertEquals(new IntValue(5), s.getOut().get(0));
     }
