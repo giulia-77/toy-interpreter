@@ -8,6 +8,8 @@ import java.util.Optional;
 public record ForkStmt(IStmt stmt) implements IStmt {
     @Override
     public Optional<PrgState> execute(PrgState state) {
+        //creates a new prgState child with a new stack
+        //and a copy of the sym table
         PrgState child = new PrgState(
                 new MyStack<>(),
                 state.getSymTable().copy(),

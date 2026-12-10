@@ -81,13 +81,16 @@ public class Controller {
     }
 
     public void allStep() throws MyException, InterruptedException {
+        //creeaza un pool cu 2 threaduri worker care vor rula in paralel pasii prgState in fiecare runda
         executor = Executors.newFixedThreadPool(2);
+        //garanteaza ca executorul e oprit, chiar daca apare o exceptie, ca sa nu ramana threaduri agatate in memorie
         try {
+            //pastreaza doar cele care mai au instr pe stiva
             List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
             while (!prgList.isEmpty()) {
-                collectGarbage(prgList);
-                oneStepForAllPrg(prgList);
-                prgList = removeCompletedPrg(repo.getPrgList());
+                collectGarbage(prgList); //sterge locatiile inaccesibile
+                oneStepForAllPrg(prgList);//executa un sg pas pt fiecare thread
+                prgList = removeCompletedPrg(repo.getPrgList());//recalc lista de threaduri
             }
         } finally {
             executor.shutdownNow();

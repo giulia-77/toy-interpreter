@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 public class MyDictionary<K, V> implements IDictionary<K, V> {
     private final Map<K, V> map = new HashMap<>();
-
+    //un singur thread poate executa o metodă synchronized pe acel obiect la un moment dat
     @Override
     public synchronized void put(K key, V value) {
         map.put(key, value);

@@ -33,4 +33,26 @@ class GarbageCollectorFeatureTest {
 
         assertEquals(Set.of(1, 2, 3), kept.keySet());
     }
+    @Test
+    void keepsLocationReachableOnlyFromChildSymTable() {
+        List<IValue> parentSymTableValues = List.of(
+                new IntValue(10)
+        );
+        List<IValue> childSymTableValues = List.of(
+                new RefValue(2, new IntType())
+        );
+        Map<Integer, IValue> heap = Map.of(
+                1, new IntValue(99), // neaccesibila din niciun SymTable
+                2, new IntValue(42)  // accesibila doar din SymTable-ul copilului
+        );
+
+        List<IValue> allSymTableValues = java.util.stream.Stream.of(parentSymTableValues, childSymTableValues)
+                .flatMap(List::stream)
+                .toList();
+
+        Set<Integer> roots = GarbageCollector.getAddrFromSymTable(allSymTableValues);
+        Map<Integer, IValue> kept = GarbageCollector.safeGarbageCollector(roots, heap);
+
+        assertEquals(Map.of(2, new IntValue(42)), kept);
+    }
 }

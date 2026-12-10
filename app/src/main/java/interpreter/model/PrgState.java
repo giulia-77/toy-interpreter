@@ -19,7 +19,7 @@ public class PrgState {
     private final int id;
 
     private static int nextId = 1;
-
+    //unique id generated through a static method
     private static synchronized int newId() {
         return nextId++;
     }
