@@ -18,11 +18,3 @@ This project focuses on turning source code text into executable behavior throug
 
 ### Prerequisites
 - Java Development Kit (JDK) installed (e.g., JDK 17+)
-
-### Build and Run
-Update the commands below to match your project structure:
-
-```bash
-# Example using standard javac (adjust paths if using src/ or a package)
-javac -d out $(find src -name "*.java")
-java -cp out Main
